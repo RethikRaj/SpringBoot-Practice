@@ -1,5 +1,6 @@
 package in.rethikraj.SpringBootCRUDdemo.controller;
 
+import in.rethikraj.SpringBootCRUDdemo.dto.*;
 import in.rethikraj.SpringBootCRUDdemo.entity.Student;
 import in.rethikraj.SpringBootCRUDdemo.service.StudentService;
 import org.springframework.http.HttpStatus;
@@ -19,30 +20,30 @@ public class StudentController {
     }
 
     @PostMapping
-    public ResponseEntity<Student> createStudent(@RequestBody Student student) {
-        Student createdStudent =  studentService.createStudent(student);
+    public ResponseEntity<CreateStudentResponsedto> createStudent(@RequestBody CreateStudentRequestdto studentRequestdto) {
+        CreateStudentResponsedto studentResp =  studentService.createStudent(studentRequestdto);
 
-        if(createdStudent == null) return ResponseEntity.status(HttpStatus.CONFLICT).body(null);
+        if(studentResp == null) return ResponseEntity.status(HttpStatus.CONFLICT).body(null);
 
         return ResponseEntity
                 .status(HttpStatus.CREATED)
-                .body(createdStudent);
+                .body(studentResp);
     }
 
     // Get One student by id
     @GetMapping("/{id}")
-    public ResponseEntity<Student> getStudent(@PathVariable Long id) {
-        Optional<Student> student = studentService.getStudentById(id);
+    public ResponseEntity<GetStudentResponsedto> getStudent(@PathVariable Long id) {
+        GetStudentResponsedto studentResp = studentService.getStudentById(id);
 
-        if(student.isEmpty()) return ResponseEntity.notFound().build();
+        if(studentResp == null) return ResponseEntity.notFound().build();
 
-        return ResponseEntity.ok(student.get());
+        return ResponseEntity.ok(studentResp);
     }
 
     // Get all students
     @GetMapping
-    public ResponseEntity<List<Student>> getAllStudents() {
-        List<Student> students = studentService.getAllStudents();
+    public ResponseEntity<List<GetStudentResponsedto>> getAllStudents() {
+        List<GetStudentResponsedto> students = studentService.getAllStudents();
 
         if(students.isEmpty()) return ResponseEntity.notFound().build();
 
@@ -51,8 +52,8 @@ public class StudentController {
 
     // Update student
     @PutMapping("/{id}")
-    public ResponseEntity<Student> updateStudent(@PathVariable Long id, @RequestBody Student studentReq) {
-        Student updatedStudent = studentService.updateStudent(id, studentReq);
+    public ResponseEntity<UpdateStudentResponsedto> updateStudent(@PathVariable Long id, @RequestBody UpdateStudentRequestdto studentRequestdto) {
+        UpdateStudentResponsedto updatedStudent = studentService.updateStudent(id, studentRequestdto);
 
         if(updatedStudent == null) return ResponseEntity.notFound().build();
 
