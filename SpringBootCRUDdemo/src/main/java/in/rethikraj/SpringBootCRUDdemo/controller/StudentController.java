@@ -2,6 +2,7 @@ package in.rethikraj.SpringBootCRUDdemo.controller;
 
 import in.rethikraj.SpringBootCRUDdemo.dto.*;
 import in.rethikraj.SpringBootCRUDdemo.service.StudentService;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -18,7 +19,8 @@ public class StudentController {
     }
 
     @PostMapping
-    public ResponseEntity<CreateStudentResponsedto> createStudent(@RequestBody CreateStudentRequestdto studentRequestdto) {
+    public ResponseEntity<CreateStudentResponsedto> createStudent(
+            @Valid @RequestBody CreateStudentRequestdto studentRequestdto) {
         CreateStudentResponsedto studentResp =  studentService.createStudent(studentRequestdto);
 
         return ResponseEntity
