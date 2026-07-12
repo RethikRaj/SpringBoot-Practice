@@ -1,14 +1,12 @@
 package in.rethikraj.SpringBootCRUDdemo.controller;
 
 import in.rethikraj.SpringBootCRUDdemo.dto.*;
-import in.rethikraj.SpringBootCRUDdemo.entity.Student;
 import in.rethikraj.SpringBootCRUDdemo.service.StudentService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.Optional;
 
 @RestController
 @RequestMapping("/api/v1/students")
@@ -23,8 +21,6 @@ public class StudentController {
     public ResponseEntity<CreateStudentResponsedto> createStudent(@RequestBody CreateStudentRequestdto studentRequestdto) {
         CreateStudentResponsedto studentResp =  studentService.createStudent(studentRequestdto);
 
-        if(studentResp == null) return ResponseEntity.status(HttpStatus.CONFLICT).body(null);
-
         return ResponseEntity
                 .status(HttpStatus.CREATED)
                 .body(studentResp);
@@ -34,9 +30,6 @@ public class StudentController {
     @GetMapping("/{id}")
     public ResponseEntity<GetStudentResponsedto> getStudent(@PathVariable Long id) {
         GetStudentResponsedto studentResp = studentService.getStudentById(id);
-
-        if(studentResp == null) return ResponseEntity.notFound().build();
-
         return ResponseEntity.ok(studentResp);
     }
 
@@ -44,9 +37,6 @@ public class StudentController {
     @GetMapping
     public ResponseEntity<List<GetStudentResponsedto>> getAllStudents() {
         List<GetStudentResponsedto> students = studentService.getAllStudents();
-
-        if(students.isEmpty()) return ResponseEntity.notFound().build();
-
         return ResponseEntity.ok(students);
     }
 
@@ -54,30 +44,23 @@ public class StudentController {
     @PutMapping("/{id}")
     public ResponseEntity<UpdateStudentResponsedto> updateStudent(@PathVariable Long id, @RequestBody UpdateStudentRequestdto studentRequestdto) {
         UpdateStudentResponsedto updatedStudent = studentService.updateStudent(id, studentRequestdto);
-
-        if(updatedStudent == null) return ResponseEntity.notFound().build();
-
         return ResponseEntity.ok(updatedStudent);
     }
 
     // Delete student ( hard-delete )
     @DeleteMapping("/{id}")
-    public ResponseEntity<String> deleteStudent(@PathVariable Long id) {
-        boolean isDeleted = studentService.deleteStudent(id);
+    public ResponseEntity<Void> deleteStudent(@PathVariable Long id) {
+        studentService.deleteStudent(id);
 
-        if(!isDeleted) return ResponseEntity.notFound().build();
-
-        return ResponseEntity.ok("Record Deleted");
+        return ResponseEntity.noContent().build();
     }
 
     // Soft-delete Student
     @PatchMapping("/{id}/soft-delete")
-    public ResponseEntity<String> softDeleteStudent(@PathVariable Long id) {
-        boolean isDeleted = studentService.softDeleteStudent(id);
+    public ResponseEntity<Void> softDeleteStudent(@PathVariable Long id) {
+        studentService.softDeleteStudent(id);
 
-        if(!isDeleted) return ResponseEntity.notFound().build();
-
-        return ResponseEntity.ok("Record Deleted");
+        return ResponseEntity.noContent().build();
     }
 
 }

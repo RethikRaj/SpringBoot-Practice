@@ -2,6 +2,8 @@ package in.rethikraj.SpringBootCRUDdemo.service;
 
 import in.rethikraj.SpringBootCRUDdemo.dto.*;
 import in.rethikraj.SpringBootCRUDdemo.entity.Student;
+import in.rethikraj.SpringBootCRUDdemo.exception.DuplicateResourceException;
+import in.rethikraj.SpringBootCRUDdemo.exception.ResourceNotFoundException;
 import in.rethikraj.SpringBootCRUDdemo.repository.StudentRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -21,72 +23,61 @@ public class StudentService {
     }
 
     public CreateStudentResponsedto createStudent(CreateStudentRequestdto studentRequestdto) {
-        // student with email id already exists => unique constraint on DB will handle it .
-        // Business logic
-        try {
-            Student student = mapToStudentEntity(studentRequestdto);
-            Student createdStudent = studentRepository.save(student);
+        boolean isStudentExists = studentRepository.existsByEmailAndIsDeletedFalse(studentRequestdto.getEmail());
 
-            return mapToStudentResponseDto(createdStudent);
-        }catch(Exception e) {
-            System.out.println(e);
-            return null;
-        }
+        if(isStudentExists) throw new DuplicateResourceException("Student with email already exists");
+
+        Student student = mapToStudentEntity(studentRequestdto);
+        Student createdStudent = studentRepository.save(student);
+
+        return mapToStudentResponseDto(createdStudent);
     }
 
     public GetStudentResponsedto getStudentById(Long id) {
-        Optional<Student> student = studentRepository.findByIdAndIsDeletedFalse(id);
+        Student existingStudent = studentRepository
+                .findByIdAndIsDeletedFalse(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Student with the requested id does not exists"));
 
-        if(student.isEmpty()) return null;
-
-        Student existingStudent = student.get();
         return mapToGetStudentResponseDto(existingStudent);
     }
 
     public List<GetStudentResponsedto> getAllStudents() {
-        List<Student> students = studentRepository.findByIsDeletedFalse();
-        return students.stream()
+        List<Student> existingStudents = studentRepository.findByIsDeletedFalse();
+        return existingStudents.stream()
                 .map((student) -> mapToGetStudentResponseDto((student)))
                 .toList();
     }
 
     public UpdateStudentResponsedto updateStudent(Long id, UpdateStudentRequestdto studentRequestdto) {
-        Optional<Student> existingStudent = studentRepository.findByIdAndIsDeletedFalse(id);
+        Student existingStudent =
+                studentRepository
+                        .findByIdAndIsDeletedFalse(id)
+                        .orElseThrow(() -> new ResourceNotFoundException("Student with the requested id does not exists"));
 
-        if(existingStudent.isEmpty()) return null;
 
-        // Way1 : ( Dangerous )
-        // 1. If id is null → JPA thinks it's a new entity → INSERT, not update
-        // 2. If the client does send an id in the body and it doesn't match the path id, you could accidentally overwrite the wrong row.
-//        return studentRepository.save(studentReq);
-
-        // Way 2 :
-        Student studentToSave = mapToStudentEntity(existingStudent.get(), studentRequestdto);
+        Student studentToSave = mapToStudentEntity(existingStudent, studentRequestdto);
 
         Student updatedStudent = studentRepository.save(studentToSave);
 
         return mapToUpdateStudentResponseDto(updatedStudent);
     }
 
-    public boolean deleteStudent(Long id) {
-        boolean isStudent = studentRepository.existsById(id);
+    public void deleteStudent(Long id) {
+        Student existingStudent = studentRepository
+                .findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Student with the requested id does not exists"));
 
-        if(!isStudent) return false;
-
-        studentRepository.deleteById(id);
-
-        return true;
+        studentRepository.delete(existingStudent);
     }
 
-    public boolean softDeleteStudent(Long id) {
-        Optional<Student> existingStudent = studentRepository.findByIdAndIsDeletedFalse(id);
+    public void softDeleteStudent(Long id) {
+        Student existingStudent = studentRepository
+                .findByIdAndIsDeletedFalse(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Student with the requested id does not exists"));
 
-        if(existingStudent.isEmpty()) return false;
 
-        Student studentToSave = existingStudent.get();
-        studentToSave.setDeleted(true);
-        studentRepository.save(studentToSave);
-        return true;
+        existingStudent.setDeleted(true);
+        studentRepository.save(existingStudent);
     }
 
 
